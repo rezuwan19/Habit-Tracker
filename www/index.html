@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1f5f7;--card:#fff;--tx:#12202b;--mu:#6b7c8a;--ac:#16997a;--ac2:#e3f4ef;--bad:#d4483a;--bl:#3b82c4;--bd:#e0e7ec;--sh:0 4px 18px rgba(20,40,60,.07);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1218;--card:#151f28;--tx:#e8eff4;--mu:#8a9ba8;--ac:#3fd0a8;--ac2:#13302a;--bad:#f0705f;--bl:#6aaee8;--bd:#24323d;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1218;--card:#151f28;--tx:#e8eff4;--mu:#8a9ba8;--ac:#3fd0a8;--ac2:#13302a;--bad:#f0705f;--bl:#6aaee8;--bd:#24323d;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 96px;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:22px;margin:6px 0 16px;letter-spacing:-.3px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.ring{position:relative;width:230px;height:230px;margin:6px auto 4px}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .tr{stroke:var(--ac2)}.ring .pr{stroke:var(--ac);transition:stroke-dashoffset 1s ease}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dn{font-size:54px;font-weight:800;line-height:1;color:var(--ac)}.dl{color:var(--mu);font-size:14px}.clk{font-variant-numeric:tabular-nums;font-size:18px;font-weight:600;margin-top:6px}
+.sub{color:var(--mu);font-size:14px;text-align:center}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{font:inherit;border:0;border-radius:14px;padding:14px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer;transition:transform .12s,opacity .2s}
+button:active{transform:scale(.96)}button.s{background:var(--ac2);color:var(--ac)}button.d{background:transparent;color:var(--bad);border:1px solid var(--bd)}
+input,textarea{width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.st{text-align:center}.st b{display:block;font-size:20px}.st span{color:var(--mu);font-size:12px}
+.q{font-style:italic;text-align:center;color:var(--tx)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.hm i{aspect-ratio:1;border-radius:8px;background:var(--bd)}
+.hm i.g{background:var(--ac)}.hm i.b{background:var(--bad)}.hm i.t{outline:2px solid var(--tx);outline-offset:1px}
+.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bd{text-align:center;padding:14px 6px;border-radius:16px;background:var(--bg);opacity:.45;transition:.3s}.bd.on{opacity:1;background:var(--ac2);color:var(--ac)}.bd .e{font-size:28px}.bd b{display:block}.bd small{font-size:12px}
+.tl{border-left:2px solid var(--bd);margin-left:8px;padding-left:18px}.tl>div{position:relative;margin-bottom:16px;animation:fi .4s ease}
+.tl>div:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--ac)}
+.tl .r:before{background:var(--bad)}.tl .u:before{background:var(--bl)}.tl small{color:var(--mu)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mu);border-radius:12px;padding:8px 2px;font-size:12px;font-weight:600}nav button span{display:block;font-size:20px}nav button.on{color:var(--ac);background:var(--ac2)}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fi .3s ease}
+.circ{width:150px;height:150px;border-radius:50%;background:var(--ac2);border:3px solid var(--ac);display:flex;align-items:center;justify-content:center;margin:26px auto;color:var(--ac);font-weight:700;transform:scale(1);transition:transform 4s ease-in-out}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:20px;z-index:20;font-size:14px;animation:fi .3s ease}
+.hide{display:none}.mt{margin-top:12px}.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px}.seg button{flex:1;background:none;color:var(--mu);padding:9px}.seg button.on{background:var(--card);color:var(--ac)}
+</style></head><body>
+<div id="app" class="app"></div><nav id="nav"></nav><div id="ov" class="ov hide"></div>
+<script>
+var KEY="ht_v1",D=864e5,tab="home",unlocked=false,bt,ct;
+var MS=[1,3,7,14,30,60,90,180,365],EM=["🌱","⭐","🔥","💪","🏅","🛡️","🏆","👑","💎"];
+var T={en:{app:"Habit Tracker",dr:"Google Drive backup",drS:"Connect Google to back up automatically. Reinstall the app and restore everything.",drWeb:"Google Drive backup is available in the Android app.",signedAs:"Connected as",lastB:"Last backup",bkNow:"Back up now",restNow:"Restore",conn:"Connect Google Drive",disc:"Disconnect",drErr:"Something went wrong. Try again.",drRest:"Data restored ✅",noBk:"No backup found",found:"A backup was found on Drive. OK = restore it, Cancel = replace it with this device’s data.",rest2:"Restore from Google Drive",home:"Home",tl:"Timeline",goals:"Goals",set:"Settings",day:"days",best:"Best streak",resets:"Resets",avg:"Avg streak",urges:"Urges beaten",next:"Next goal",startT:"Start your streak",startS:"Begin today. Every single day counts.",startB:"Start streak",help:"I need help now",reset:"Reset streak",last28:"Last 28 days",rt:"Reset streak?",rs:"It happens. What matters is starting again. Note what triggered it (optional).",note:"Trigger or note",cancel:"Cancel",ok:"Reset",ut:"You can get through this",us:"The urge peaks and passes, usually within 15 minutes. Breathe with the circle.",tips:"Also try: stand up, drink water, go outside, or call a friend.",done:"I’m okay now",bin:"Breathe in",bout:"Breathe out",ev0:"Streak started",ev1:"Streak reset",ev2:"Urge beaten",after:"after",lock:"App lock",lockS:"Protect the app with a 4-digit PIN.",pinOn:"PIN is on.",setp:"Set PIN",chp:"Change PIN",rem:"Remove",enter:"Enter PIN",wrong:"Wrong PIN",np:"Enter a new 4-digit PIN",pinBad:"PIN must be exactly 4 digits",bk:"Backup",bkS:"Google Drive auto-backup arrives in the Android app. For now, copy your data manually.",exp:"Export",imp:"Import",copy:"Copy",rest:"Restore",paste:"Paste exported data here",inv:"Invalid data",copied:"Copied",wipe:"Erase all data",wipeQ:"Erase everything? This cannot be undone.",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",unl:"Unlocked at",gr:"Goal reached! Keep going 🎉",q:["Every day you resist makes the next one easier.","Progress, not perfection.","You are stronger than a passing urge.","Small steps every day add up to big change.","Start again as many times as it takes."]},
+bn:{app:"হ্যাবিট ট্র্যাকার",dr:"গুগল ড্রাইভ ব্যাকআপ",drS:"গুগল কানেক্ট করলে অটো ব্যাকআপ হবে। অ্যাপ নতুন করে ইনস্টল করলেও সব ডেটা ফিরে পাবেন।",drWeb:"গুগল ড্রাইভ ব্যাকআপ অ্যান্ড্রয়েড অ্যাপে পাওয়া যাবে।",signedAs:"কানেক্টেড",lastB:"শেষ ব্যাকআপ",bkNow:"এখনই ব্যাকআপ",restNow:"রিস্টোর",conn:"গুগল ড্রাইভ কানেক্ট করুন",disc:"ডিসকানেক্ট",drErr:"সমস্যা হয়েছে। আবার চেষ্টা করুন।",drRest:"ডেটা রিস্টোর হয়েছে ✅",noBk:"কোনো ব্যাকআপ পাওয়া যায়নি",found:"ড্রাইভে ব্যাকআপ পাওয়া গেছে। OK = রিস্টোর, Cancel = এই ফোনের ডেটা দিয়ে প্রতিস্থাপন।",rest2:"গুগল ড্রাইভ থেকে রিস্টোর",home:"হোম",tl:"টাইমলাইন",goals:"লক্ষ্য",set:"সেটিংস",day:"দিন",best:"সেরা স্ট্রিক",resets:"রিসেট",avg:"গড় স্ট্রিক",urges:"জয় করা তাগিদ",next:"পরের লক্ষ্য",startT:"স্ট্রিক শুরু করুন",startS:"আজই শুরু করুন। প্রতিটি দিনই গুরুত্বপূর্ণ।",startB:"স্ট্রিক শুরু",help:"এখন সাহায্য দরকার",reset:"স্ট্রিক রিসেট",last28:"শেষ ২৮ দিন",rt:"স্ট্রিক রিসেট করবেন?",rs:"এমন হতেই পারে। গুরুত্বপূর্ণ হলো আবার শুরু করা। কীসে এমন হলো তা লিখে রাখুন (ঐচ্ছিক)।",note:"কারণ বা নোট",cancel:"বাতিল",ok:"রিসেট",ut:"আপনি পারবেন",us:"তাগিদ কিছুক্ষণ পরেই কমে যায়, সাধারণত ১৫ মিনিটের মধ্যে। বৃত্তের সাথে শ্বাস নিন।",tips:"আরও করুন: উঠে দাঁড়ান, পানি খান, বাইরে যান বা কাউকে ফোন করুন।",done:"আমি এখন ঠিক আছি",bin:"শ্বাস নিন",bout:"শ্বাস ছাড়ুন",ev0:"স্ট্রিক শুরু",ev1:"স্ট্রিক রিসেট",ev2:"তাগিদ জয়",after:"পর",lock:"অ্যাপ লক",lockS:"৪ সংখ্যার পিন দিয়ে অ্যাপ সুরক্ষিত রাখুন।",pinOn:"পিন চালু আছে।",setp:"পিন সেট করুন",chp:"পিন পরিবর্তন",rem:"মুছুন",enter:"পিন দিন",wrong:"ভুল পিন",np:"নতুন ৪ সংখ্যার পিন দিন",pinBad:"পিন ঠিক ৪ সংখ্যার হতে হবে",bk:"ব্যাকআপ",bkS:"অ্যান্ড্রয়েড অ্যাপে গুগল ড্রাইভ অটো-ব্যাকআপ আসবে। এখন হাতে কপি করে রাখুন।",exp:"এক্সপোর্ট",imp:"ইম্পোর্ট",copy:"কপি",rest:"রিস্টোর",paste:"এক্সপোর্ট করা ডেটা এখানে পেস্ট করুন",inv:"ভুল ডেটা",copied:"কপি হয়েছে",wipe:"সব ডেটা মুছুন",wipeQ:"সব মুছে ফেলবেন? এটা ফেরানো যাবে না।",lang:"ভাষা",theme:"থিম",auto:"অটো",light:"লাইট",dark:"ডার্ক",unl:"অর্জিত হবে",gr:"লক্ষ্য অর্জিত! চালিয়ে যান 🎉",q:["প্রতিদিনের জয় পরের দিনকে সহজ করে।","নিখুঁত নয়, এগিয়ে চলাই আসল।","একটা তাগিদের চেয়ে আপনি অনেক শক্তিশালী।","প্রতিদিনের ছোট পদক্ষেপই বড় পরিবর্তন আনে।","যতবার দরকার, আবার শুরু করুন।"]}};
+var S=load();
+function load(){var d={start:null,best:0,log:[],pin:null,lang:"bn",theme:"auto",urges:0,drive:null};try{var r=JSON.parse(localStorage.getItem(KEY));if(r)for(var k in r)d[k]=r[k]}catch(e){}return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof sched=="function")sched()}
+function $(i){return document.getElementById(i)}
+function t(k){return T[S.lang][k]}
+function n(x){return S.lang=="bn"?String(x).replace(/\d/g,function(d){return"০১২৩৪৫৬৭৮৯"[d]}):x}
+function pad(x){return x<10?"0"+x:""+x}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function cur(){return S.start?Date.now()-S.start:0}
+function parts(ms){return{d:Math.floor(ms/D),h:Math.floor(ms%D/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)}}
+function fmt(ms){var p=parts(ms);return n(p.d)+(S.lang=="bn"?"দি ":"d ")+n(p.h)+(S.lang=="bn"?"ঘ":"h")}
+function fdate(x){return new Date(x).toLocaleString(S.lang=="bn"?"bn-BD":undefined,{dateStyle:"medium",timeStyle:"short"})}
+function dk(x){var d=new Date(x);return d.getFullYear()*400+d.getMonth()*32+d.getDate()}
+function toast(m){var e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(function(){e.remove()},1800)}
+function theme(){var r=document.documentElement;if(S.theme=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
+function ring(p){var d=p.d,nx=0,pv=0,i;for(i=0;i<MS.length;i++){if(MS[i]<=d)pv=MS[i]}for(i=0;i<MS.length;i++){if(MS[i]>d){nx=MS[i];break}}
+ var f=nx?Math.min(1,(cur()/D-pv)/(nx-pv)):1;return{nx:nx,off:553*(1-f)}}
+function heat(){var rel={},first=S.log.length?dk(S.log[0].t):0,h="";S.log.forEach(function(x){if(x.type=="relapse")rel[dk(x.t)]=1});
+ for(var i=27;i>=0;i--){var k=dk(Date.now()-i*D),c=k<first||!first?"":rel[k]?"b":"g";h+='<i class="'+c+(i==0?" t":"")+'"></i>'}return h}
+function home(){
+ if(!S.start)return'<h1>'+t("app")+'</h1><div class="card" style="text-align:center"><div style="font-size:56px">🌱</div><h2>'+t("startT")+'</h2><p class="sub">'+t("startS")+'</p><button style="width:100%" onclick="startNow()">'+t("startB")+'</button>'+(nat()?'<button class="s mt" style="width:100%" onclick="drRestore()">☁️ '+t("rest2")+'</button>':'')+'</div>';
+ var ms=cur(),p=parts(ms),r=ring(p),best=Math.max(S.best,ms),rc=S.log.filter(function(x){return x.type=="relapse"}),
+ avg=(S.best||rc.length)?(rc.reduce(function(a,x){return a+x.streak},ms)/(rc.length+1)):ms;
+ return'<h1>'+t("app")+'</h1><div class="card"><div class="ring"><svg width="230" height="230" viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pr" id="pr" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="'+r.off+'"/></svg><div class="mid"><div class="dn" id="dn">'+n(p.d)+'</div><div class="dl">'+t("day")+'</div><div class="clk" id="clk">'+n(pad(p.h)+":"+pad(p.m)+":"+pad(p.s))+'</div></div></div><div class="sub" id="nx">'+(r.nx?t("next")+": "+n(r.nx)+" "+t("day"):t("gr"))+'</div></div>'+
+ '<div class="card q">“'+t("q")[Math.floor(Date.now()/D)%5]+'”</div>'+
+ '<div class="card row"><div class="st"><b>'+fmt(best)+'</b><span>'+t("best")+'</span></div><div class="st"><b>'+fmt(avg)+'</b><span>'+t("avg")+'</span></div><div class="st"><b>'+n(S.urges)+'</b><span>'+t("urges")+'</span></div></div>'+
+ '<div class="card"><b>'+t("last28")+'</b><div class="hm">'+heat()+'</div></div><div class="row"><button onclick="urge()">🆘 '+t("help")+'</button><button class="d" onclick="relapse()">'+t("reset")+'</button></div>'
+}
+function goals(){var b=Math.max(S.best,Math.floor(cur()/D));return'<h1>'+t("goals")+'</h1><div class="bg">'+MS.map(function(m,i){var on=b>=m;return'<div class="bd'+(on?" on":"")+'"><div class="e">'+(on?EM[i]:"🔒")+'</div><b>'+n(m)+'</b><small>'+t("day")+'</small></div>'}).join("")+'</div>'}
+function timeline(){var h='<h1>'+t("tl")+'</h1><div class="card">';
+ if(!S.log.length)return h+'<p class="sub">—</p></div>';
+ return h+'<div class="tl">'+S.log.slice().reverse().map(function(x){var c=x.type=="relapse"?"r":x.type=="urge"?"u":"",l=x.type=="relapse"?t("ev1"):x.type=="urge"?t("ev2"):t("ev0");
+ return'<div class="'+c+'"><b>'+l+'</b>'+(x.type=="relapse"?' <small>('+t("after")+' '+fmt(x.streak)+')</small>':'')+'<br><small>'+fdate(x.t)+'</small>'+(x.note?'<br>'+esc(x.note):'')+'</div>'}).join("")+'</div></div>'}
+function settings(){
+ function sg(k,opts,cb){return'<div class="seg">'+opts.map(function(o){return'<button class="'+(S[k]==o[0]?"on":"")+'" onclick="'+cb+'(\''+o[0]+'\')">'+o[1]+'</button>'}).join("")+'</div>'}
+ return'<h1>'+t("set")+'</h1><div class="card"><b>'+t("lang")+'</b><div class="mt">'+sg("lang",[["bn","বাংলা"],["en","English"]],"setL")+'</div><b class="mt" style="display:block">'+t("theme")+'</b><div class="mt">'+sg("theme",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]],"setT")+'</div></div>'+
+ '<div class="card"><b>'+t("lock")+'</b><p class="sub" style="text-align:left">'+(S.pin?t("pinOn"):t("lockS"))+'</p><div class="row"><button class="s" onclick="setPin()">'+(S.pin?t("chp"):t("setp"))+'</button>'+(S.pin?'<button class="d" onclick="S.pin=null;save();render()">'+t("rem")+'</button>':'')+'</div></div>'+
+ drCard()+'<div class="card"><b>'+t("bk")+'</b><p class="sub" style="text-align:left">'+t("bkS")+'</p><div class="row"><button class="s" onclick="exp()">'+t("exp")+'</button><button class="s" onclick="imp()">'+t("imp")+'</button></div><textarea id="bk" rows="3" class="mt hide"></textarea><button id="bkgo" class="mt hide" style="width:100%"></button></div>'+
+ '<button class="d" style="width:100%" onclick="wipe()">'+t("wipe")+'</button>'}
+function setL(v){S.lang=v;save();render()}function setT(v){S.theme=v;save();theme();render()}
+function render(){var a=$("app");a.style.animation="none";a.offsetHeight;a.style.animation="";
+ a.innerHTML=tab=="home"?home():tab=="tl"?timeline():tab=="goals"?goals():settings();document.documentElement.lang=S.lang;
+ $("nav").innerHTML=[["home","🏠"],["tl","🕒"],["goals","🏆"],["set","⚙️"]].map(function(x){return'<button class="'+(tab==x[0]?"on":"")+'" onclick="tab=\''+x[0]+'\';render()"><span>'+x[1]+'</span>'+t(x[0])+'</button>'}).join("")}
+function startNow(){S.start=Date.now();S.log.push({type:"start",t:S.start});save();render()}
+function ov(h){var o=$("ov");o.classList.remove("hide");o.innerHTML=h}function closeOv(){var o=$("ov");o.classList.add("hide");o.innerHTML=""}
+function relapse(){ov('<h1>'+t("rt")+'</h1><p class="sub">'+t("rs")+'</p><textarea id="nt" rows="3" placeholder="'+t("note")+'"></textarea><div class="row mt" style="width:100%"><button class="s" onclick="closeOv()">'+t("cancel")+'</button><button onclick="doReset()">'+t("ok")+'</button></div>')}
+function doReset(){var ms=cur();S.best=Math.max(S.best,ms);S.log.push({type:"relapse",t:Date.now(),streak:ms,note:$("nt").value.trim()});S.start=Date.now();save();closeOv();render()}
+function urge(){var left=120;ov('<h1>'+t("ut")+'</h1><p class="sub">'+t("us")+'</p><div class="circ" id="c">'+t("bin")+'</div><div class="clk" id="cd">2:00</div><p class="sub">'+t("tips")+'</p><button style="width:100%;max-width:320px" onclick="endUrge()">'+t("done")+'</button>');
+ var big=true;function step(){var c=$("c");if(!c)return;c.style.transform=big?"scale(1.4)":"scale(1)";c.textContent=big?t("bin"):t("bout");big=!big}
+ setTimeout(step,60);bt=setInterval(step,4000);ct=setInterval(function(){left=Math.max(0,left-1);var e=$("cd");if(e)e.textContent=n(Math.floor(left/60)+":"+pad(left%60))},1000)}
+function endUrge(){clearInterval(bt);clearInterval(ct);S.urges++;S.log.push({type:"urge",t:Date.now()});save();closeOv();render();toast("💪")}
+function setPin(){var p=prompt(t("np"));if(p&&/^\d{4}$/.test(p)){S.pin=p;save();render()}else if(p)alert(t("pinBad"))}
+function exp(){var b=$("bk");b.classList.remove("hide");b.value=JSON.stringify(S);var g=$("bkgo");g.classList.remove("hide");g.textContent=t("copy");g.onclick=function(){b.select();try{document.execCommand("copy");toast(t("copied"))}catch(e){}}}
+function imp(){var b=$("bk");b.classList.remove("hide");b.value="";b.placeholder=t("paste");var g=$("bkgo");g.classList.remove("hide");g.textContent=t("rest");g.onclick=function(){try{var d=JSON.parse(b.value);if(d&&d.log){S=d;save();theme();render()}else alert(t("inv"))}catch(e){alert(t("inv"))}}}
+function wipe(){if(confirm(t("wipeQ"))){S={start:null,best:0,log:[],pin:null,lang:S.lang,theme:S.theme,urges:0};save();render()}}
+function lock(){if(!S.pin||unlocked)return;ov('<h1>'+t("enter")+'</h1><input id="pi" type="password" inputmode="numeric" maxlength="4" style="max-width:200px;text-align:center;font-size:26px"><p id="pe" class="sub mt"></p>');
+ $("pi").oninput=function(){if(this.value.length==4){if(this.value==S.pin){unlocked=true;closeOv()}else{this.value="";$("pe").textContent=t("wrong")}}}}
+setInterval(function(){if(tab!="home"||!S.start)return;var c=$("clk");if(!c)return;var p=parts(cur()),r=ring(p);c.textContent=n(pad(p.h)+":"+pad(p.m)+":"+pad(p.s));$("dn").textContent=n(p.d);$("pr").setAttribute("stroke-dashoffset",r.off)},1000);
+var bkT=null;
+function nat(){return !!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.GoogleAuth)}
+function drCard(){var d=S.drive,h='<div class="card"><b>☁️ '+t("dr")+'</b><p class="sub" style="text-align:left">';
+ if(!nat())return h+t("drWeb")+'</p></div>';
+ if(d&&d.on)return h+t("signedAs")+" "+esc(d.email||"")+(d.last?"<br>"+t("lastB")+": "+fdate(d.last):"")+'</p><div class="row"><button class="s" onclick="drBackup(1)">'+t("bkNow")+'</button><button class="s" onclick="drRestore()">'+t("restNow")+'</button></div><button class="d mt" style="width:100%" onclick="drOut()">'+t("disc")+'</button></div>';
+ return h+t("drS")+'</p><button style="width:100%" onclick="drIn()">'+t("conn")+'</button></div>'}
+async function tok(){var G=Capacitor.Plugins.GoogleAuth;try{var r=await G.refresh();if(r&&r.accessToken)return r.accessToken}catch(e){}
+ var u=await G.signIn();S.drive=S.drive||{on:false};S.drive.email=u.email;return u.authentication.accessToken}
+async function api(u,o,tk){o=o||{};o.headers=Object.assign({Authorization:"Bearer "+tk},o.headers||{});var r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r}
+async function drFind(tk){var r=await api("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='habit-backup.json'")+"&fields=files(id)",{},tk),j=await r.json();return j.files&&j.files[0]?j.files[0].id:null}
+function payload(){var c=JSON.parse(JSON.stringify(S));delete c.pin;delete c.drive;return JSON.stringify(c)}
+async function drBackup(manual){try{if(!S.log.length)return;var tk=await tok(),id=await drFind(tk);
+ if(id)await api("https://www.googleapis.com/upload/drive/v3/files/"+id+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body:payload()},tk);
+ else{var b="htb",m=JSON.stringify({name:"habit-backup.json",parents:["appDataFolder"]});await api("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body:"--"+b+"\r\nContent-Type: application/json\r\n\r\n"+m+"\r\n--"+b+"\r\nContent-Type: application/json\r\n\r\n"+payload()+"\r\n--"+b+"--"},tk)}
+ S.drive.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(manual){toast("✅");render()}}catch(e){if(manual)toast(t("drErr"))}}
+async function drRestore(){try{var tk=await tok(),id=await drFind(tk);if(!id){toast(t("noBk"));return}
+ var j=await(await api("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media",{},tk)).json();if(!j||!j.log)throw 0;
+ var d=S.drive||{};d.on=true;d.last=Date.now();S=Object.assign({urges:0,best:0},j,{pin:S.pin,drive:d,lang:S.lang,theme:S.theme});save();render();toast(t("drRest"))}catch(e){toast(t("drErr"))}}
+async function drIn(){try{var tk=await tok();S.drive=S.drive||{};S.drive.on=true;var id=await drFind(tk);
+ if(id&&(!S.log.length||confirm(t("found")))){await drRestore();return}
+ save();await drBackup(1);render()}catch(e){S.drive=null;toast(t("drErr"))}}
+function drOut(){try{Capacitor.Plugins.GoogleAuth.signOut()}catch(e){}S.drive=null;save();render()}
+function sched(){if(!nat()||!S.drive||!S.drive.on)return;clearTimeout(bkT);bkT=setTimeout(function(){drBackup(0)},4000)}
+theme();render();lock();
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+  "appId": "com.habit.tracker",
+  "appName": "Habit Tracker",
+  "webDir": "www",
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email", "https://www.googleapis.com/auth/drive.appdata"],
+      "forceCodeForRefreshToken": true
+    }
+  }
+}
